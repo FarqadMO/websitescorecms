@@ -5,13 +5,19 @@ import {
   HeadingFeature,
   InlineToolbarFeature,
   lexicalEditor,
+  AlignFeature,
+  IndentFeature,
+  OrderedListFeature,
+  UnorderedListFeature,
 } from '@payloadcms/richtext-lexical'
 
 import { linkGroup } from '@/fields/linkGroup'
+import { spacingFields, backgroundFields, borderFields, shadowFields } from '@/fields/designFields'
 
 export const hero: Field = {
   name: 'hero',
   type: 'group',
+  localized: true,
   fields: [
     {
       name: 'type',
@@ -35,6 +41,18 @@ export const hero: Field = {
           label: 'Low Impact',
           value: 'lowImpact',
         },
+        {
+          label: 'Modern Split',
+          value: 'modernSplit',
+        },
+        {
+          label: 'Gradient Overlay',
+          value: 'gradientOverlay',
+        },
+        {
+          label: 'Dark Gradient',
+          value: 'darkGradient',
+        },
       ],
       required: true,
     },
@@ -48,6 +66,10 @@ export const hero: Field = {
             HeadingFeature({ enabledHeadingSizes: ['h1', 'h2', 'h3', 'h4'] }),
             FixedToolbarFeature(),
             InlineToolbarFeature(),
+            AlignFeature(),
+            IndentFeature(),
+            OrderedListFeature(),
+            UnorderedListFeature(),
           ]
         },
       }),
@@ -62,11 +84,15 @@ export const hero: Field = {
       name: 'media',
       type: 'upload',
       admin: {
-        condition: (_, { type } = {}) => ['highImpact', 'mediumImpact'].includes(type),
+        condition: (_, { type } = {}) => ['highImpact', 'mediumImpact', 'modernSplit', 'gradientOverlay', 'darkGradient'].includes(type),
       },
       relationTo: 'media',
       required: true,
     },
+    spacingFields,
+    backgroundFields,
+    borderFields,
+    shadowFields,
   ],
   label: false,
 }

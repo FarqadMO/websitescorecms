@@ -7,6 +7,26 @@ import { CallToAction } from '../../blocks/CallToAction/config'
 import { Content } from '../../blocks/Content/config'
 import { FormBlock } from '../../blocks/Form/config'
 import { MediaBlock } from '../../blocks/MediaBlock/config'
+import { Hero as HeroBlock } from '../../blocks/Hero/config'
+import { Features } from '../../blocks/Features/config'
+import { Marquee } from '../../blocks/Marquee/config'
+import { Pricing } from '../../blocks/Pricing/config'
+import { Accordion } from '../../blocks/Accordion/config'
+import { Statement } from '../../blocks/Statement/config'
+import { Steps } from '../../blocks/Steps/config'
+import { Bento } from '../../blocks/Bento/config'
+import { Statistics } from '../../blocks/Statistics/config'
+import { Testimonials } from '../../blocks/Testimonials/config'
+import { Team } from '../../blocks/Team/config'
+import { Gallery } from '../../blocks/Gallery/config'
+import { Services } from '../../blocks/Services/config'
+import { PropertyListings } from '../../blocks/PropertyListings/config'
+import { animationFields } from '@/fields/animationFields'
+// Professional Visual Builder Blocks
+import { AdvancedHero } from '../../blocks/AdvancedHero/config'
+import { GridBlock } from '../../blocks/Grid/config'
+import { ImageTextBlock } from '../../blocks/ImageText/config'
+import { CardGridBlock } from '../../blocks/CardGrid/config'
 import { hero } from '@/heros/config'
 import { slugField } from 'payload'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
@@ -59,6 +79,7 @@ export const Pages: CollectionConfig<'pages'> = {
       name: 'title',
       type: 'text',
       required: true,
+      localized: true,
     },
     {
       type: 'tabs',
@@ -72,8 +93,46 @@ export const Pages: CollectionConfig<'pages'> = {
             {
               name: 'layout',
               type: 'blocks',
-              blocks: [CallToAction, Content, MediaBlock, Archive, FormBlock],
+              blocks: [
+                // Professional Visual Builder Blocks (Priority)
+                AdvancedHero,
+                GridBlock,
+                ImageTextBlock,
+                CardGridBlock,
+                // Standard Blocks
+                CallToAction,
+                Content,
+                MediaBlock,
+                Archive,
+                FormBlock,
+                HeroBlock,
+                Features,
+                Marquee,
+                Pricing,
+                Accordion,
+                Statement,
+                Steps,
+                Bento,
+                Statistics,
+                Testimonials,
+                Team,
+                Gallery,
+                Services,
+                PropertyListings
+              ].map((block) => {
+                const hasAnimation = block.fields?.some((field) => 'name' in field && field.name === 'animation')
+
+                if (hasAnimation) {
+                  return block
+                }
+
+                return {
+                  ...block,
+                  fields: [...(block.fields || []), animationFields],
+                }
+              }),
               required: true,
+              localized: true,
               admin: {
                 initCollapsed: true,
               },

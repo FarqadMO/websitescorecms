@@ -13,6 +13,8 @@ import { InitTheme } from '@/providers/Theme/InitTheme'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { draftMode } from 'next/headers'
 
+import { ThemeConfigurationProvider } from '@/providers/Theme/ThemeConfigurationProvider'
+
 import './globals.css'
 import { getServerSideURL } from '@/utilities/getURL'
 
@@ -34,20 +36,45 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             }}
           />
 
-          <Header />
-          {children}
-          <Footer />
+          <ThemeConfigurationProvider>
+            <Header />
+            {children}
+            <Footer />
+          </ThemeConfigurationProvider>
         </Providers>
       </body>
     </html>
   )
 }
 
-export const metadata: Metadata = {
-  metadataBase: new URL(getServerSideURL()),
-  openGraph: mergeOpenGraph(),
-  twitter: {
-    card: 'summary_large_image',
-    creator: '@payloadcms',
-  },
+import { getPayload } from 'payload'
+import configPromise from '@payload-config'
+
+export async function generateMetadata(): Promise<Metadata> {
+  let title = 'Payload Website'
+  try {
+    const payload = await getPayload({ config: configPromise })
+    // @ts-ignore
+    const siteSettings = await payload.findGlobal({
+        slug: 'site-settings',
+        depth: 1,
+    })
+    if (siteSettings?.siteTitle) {
+        title = siteSettings.siteTitle as string
+    }
+  } catch (e) {
+      // ignore
+  }
+
+  return {
+    title,
+    metadataBase: new URL(getServerSideURL()),
+    openGraph: mergeOpenGraph({
+        title,
+    }),
+    twitter: {
+      card: 'summary_large_image',
+      creator: '@payloadcms',
+    },
+  }
 }

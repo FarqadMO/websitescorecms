@@ -13,6 +13,7 @@ const config = {
   plugins: [tailwindcssAnimate, typography],
   prefix: '',
   safelist: [
+    // Existing safelist
     'lg:col-span-4',
     'lg:col-span-6',
     'lg:col-span-8',
@@ -25,6 +26,34 @@ const config = {
     'bg-success/30',
     'border-warning',
     'bg-warning/30',
+
+    // Professional Visual Builder - Grid System
+    ...Array.from({ length: 12 }, (_, i) => `grid-cols-${i + 1}`),
+    ...Array.from({ length: 12 }, (_, i) => `md:grid-cols-${i + 1}`),
+    ...Array.from({ length: 12 }, (_, i) => `lg:grid-cols-${i + 1}`),
+    ...Array.from({ length: 12 }, (_, i) => `col-span-${i + 1}`),
+    ...Array.from({ length: 12 }, (_, i) => `md:col-span-${i + 1}`),
+    ...Array.from({ length: 12 }, (_, i) => `lg:col-span-${i + 1}`),
+    ...Array.from({ length: 10 }, (_, i) => `row-span-${i + 1}`),
+
+    // Spacing utilities (0-64)
+    ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 16, 20, 24, 32, 40, 48, 56, 64].flatMap(n => [
+      `p-${n}`, `pt-${n}`, `pr-${n}`, `pb-${n}`, `pl-${n}`,
+      `m-${n}`, `mt-${n}`, `mr-${n}`, `mb-${n}`, `ml-${n}`,
+      `gap-${n}`,
+    ]),
+
+    // Border radius
+    'rounded-none', 'rounded-xs', 'rounded-sm', 'rounded-base', 'rounded-md',
+    'rounded-lg', 'rounded-xl', 'rounded-2xl', 'rounded-3xl', 'rounded-full',
+
+    // Shadows
+    'shadow-none', 'shadow-xs', 'shadow-sm', 'shadow-base', 'shadow-md',
+    'shadow-lg', 'shadow-xl', 'shadow-2xl', 'shadow-inner', 'shadow-glow',
+
+    // Max widths
+    'max-w-xs', 'max-w-sm', 'max-w-md', 'max-w-lg', 'max-w-xl',
+    'max-w-2xl', 'max-w-3xl',
   ],
   theme: {
     container: {
@@ -49,6 +78,7 @@ const config = {
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
+        blob: 'blob 7s infinite',
       },
       borderRadius: {
         lg: 'var(--radius)',
@@ -105,6 +135,12 @@ const config = {
         'accordion-up': {
           from: { height: 'var(--radix-accordion-content-height)' },
           to: { height: '0' },
+        },
+        blob: {
+          '0%': { transform: 'translate(0px, 0px) scale(1)' },
+          '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+          '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+          '100%': { transform: 'translate(0px, 0px) scale(1)' },
         },
       },
       typography: () => ({

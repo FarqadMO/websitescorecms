@@ -7,17 +7,32 @@ import type { Page } from '@/payload-types'
 import { CMSLink } from '@/components/Link'
 import { Media } from '@/components/Media'
 import RichText from '@/components/RichText'
+import { cn } from '@/utilities/ui'
+import { getSpacingClasses, getBackgroundClasses, getBackgroundStyles, getBorderClasses, getShadowClasses } from '@/utilities/designUtils'
 
-export const HighImpactHero: React.FC<Page['hero']> = ({ links, media, richText }) => {
+export const HighImpactHero: React.FC<Page['hero']> = ({ links, media, richText, spacing, background, border, shadow }) => {
   const { setHeaderTheme } = useHeaderTheme()
 
   useEffect(() => {
     setHeaderTheme('dark')
   })
 
+  const spacingClasses = getSpacingClasses(spacing)
+  const backgroundClasses = getBackgroundClasses(background)
+  const backgroundStyles = getBackgroundStyles(background)
+  const borderClasses = getBorderClasses(border)
+  const shadowClass = getShadowClasses(shadow)
+
   return (
     <div
-      className="relative -mt-[10.4rem] flex items-center justify-center text-white"
+      className={cn(
+        "relative -mt-[10.4rem] flex items-center justify-center text-white",
+        spacingClasses,
+        backgroundClasses,
+        borderClasses,
+        shadowClass
+      )}
+      style={backgroundStyles}
       data-theme="dark"
     >
       <div className="container mb-8 z-10 relative flex items-center justify-center">

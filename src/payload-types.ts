@@ -106,17 +106,24 @@ export interface Config {
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
   };
   db: {
-    defaultIDType: string;
+    defaultIDType: number;
   };
+  fallbackLocale: ('false' | 'none' | 'null') | false | null | ('en' | 'ar') | ('en' | 'ar')[];
   globals: {
     header: Header;
     footer: Footer;
+    'theme-settings': ThemeSetting;
+    'language-settings': LanguageSetting;
+    'site-settings': SiteSetting;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
+    'theme-settings': ThemeSettingsSelect<false> | ThemeSettingsSelect<true>;
+    'language-settings': LanguageSettingsSelect<false> | LanguageSettingsSelect<true>;
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
   };
-  locale: null;
+  locale: 'en' | 'ar';
   user: User & {
     collection: 'users';
   };
@@ -154,10 +161,10 @@ export interface UserAuthOperations {
  * via the `definition` "pages".
  */
 export interface Page {
-  id: string;
+  id: number;
   title: string;
   hero: {
-    type: 'none' | 'highImpact' | 'mediumImpact' | 'lowImpact';
+    type: 'none' | 'highImpact' | 'mediumImpact' | 'lowImpact' | 'modernSplit' | 'gradientOverlay' | 'darkGradient';
     richText?: {
       root: {
         type: string;
@@ -181,11 +188,11 @@ export interface Page {
             reference?:
               | ({
                   relationTo: 'pages';
-                  value: string | Page;
+                  value: number | Page;
                 } | null)
               | ({
                   relationTo: 'posts';
-                  value: string | Post;
+                  value: number | Post;
                 } | null);
             url?: string | null;
             label: string;
@@ -197,15 +204,106 @@ export interface Page {
           id?: string | null;
         }[]
       | null;
-    media?: (string | null) | Media;
+    media?: (number | null) | Media;
+    /**
+     * Control padding and margin for this block
+     */
+    spacing?: {
+      paddingTop?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+      paddingRight?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+      paddingBottom?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+      paddingLeft?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+      marginTop?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+      marginRight?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+      marginBottom?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+      marginLeft?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+    };
+    /**
+     * Configure background style, color, gradient, or image
+     */
+    background?: {
+      type?: ('none' | 'color' | 'gradient' | 'image' | 'pattern' | 'video') | null;
+      /**
+       * Hex color (e.g., #ffffff) or theme color (e.g., primary-500)
+       */
+      color?: string | null;
+      gradient?:
+        | ('none' | 'primary' | 'secondary' | 'ocean' | 'sunset' | 'forest' | 'fire' | 'violet' | 'mesh' | 'custom')
+        | null;
+      /**
+       * CSS gradient (e.g., linear-gradient(135deg, #667eea 0%, #764ba2 100%))
+       */
+      customGradient?: string | null;
+      image?: (number | null) | Media;
+      imageSize?: ('cover' | 'contain' | 'auto') | null;
+      imagePosition?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+      overlay?: {
+        enabled?: boolean | null;
+        color?: string | null;
+        opacity?: ('0' | '10' | '20' | '30' | '40' | '50' | '60' | '70' | '80' | '90' | '100') | null;
+      };
+    };
+    /**
+     * Configure borders and corner radius
+     */
+    border?: {
+      style?: ('none' | 'solid' | 'dashed' | 'dotted' | 'double') | null;
+      width?: number | null;
+      color?: string | null;
+      radius?: {
+        preset?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+        /**
+         * Enable individual corner radius control
+         */
+        customCorners?: boolean | null;
+        topLeft?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+        topRight?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+        bottomRight?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+        bottomLeft?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+      };
+    };
+    /**
+     * Add depth with shadows or glow effects
+     */
+    shadow?: {
+      preset?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | 'inner' | 'glow') | null;
+      /**
+       * CSS box-shadow value
+       */
+      customShadow?: string | null;
+    };
   };
-  layout: (CallToActionBlock | ContentBlock | MediaBlock | ArchiveBlock | FormBlock)[];
+  layout: (
+    | AdvancedHeroBlock
+    | GridBlock
+    | ImageTextBlock
+    | CardGridBlock
+    | CallToActionBlock
+    | ContentBlock
+    | MediaBlock
+    | ArchiveBlock
+    | FormBlock
+    | HeroBlock
+    | FeaturesBlock
+    | MarqueeBlock
+    | PricingBlock
+    | AccordionBlock
+    | StatementBlock
+    | StepsBlock
+    | BentoBlock
+    | StatisticsBlock
+    | TestimonialsBlock
+    | TeamBlock
+    | GalleryBlock
+    | ServicesBlock
+    | PropertyListingsBlock
+  )[];
   meta?: {
     title?: string | null;
     /**
      * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
      */
-    image?: (string | null) | Media;
+    image?: (number | null) | Media;
     description?: string | null;
   };
   publishedAt?: string | null;
@@ -223,9 +321,9 @@ export interface Page {
  * via the `definition` "posts".
  */
 export interface Post {
-  id: string;
+  id: number;
   title: string;
-  heroImage?: (string | null) | Media;
+  heroImage?: (number | null) | Media;
   content: {
     root: {
       type: string;
@@ -241,18 +339,18 @@ export interface Post {
     };
     [k: string]: unknown;
   };
-  relatedPosts?: (string | Post)[] | null;
-  categories?: (string | Category)[] | null;
+  relatedPosts?: (number | Post)[] | null;
+  categories?: (number | Category)[] | null;
   meta?: {
     title?: string | null;
     /**
      * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
      */
-    image?: (string | null) | Media;
+    image?: (number | null) | Media;
     description?: string | null;
   };
   publishedAt?: string | null;
-  authors?: (string | User)[] | null;
+  authors?: (number | User)[] | null;
   populatedAuthors?:
     | {
         id?: string | null;
@@ -273,7 +371,7 @@ export interface Post {
  * via the `definition` "media".
  */
 export interface Media {
-  id: string;
+  id: number;
   alt?: string | null;
   caption?: {
     root: {
@@ -290,7 +388,7 @@ export interface Media {
     };
     [k: string]: unknown;
   } | null;
-  folder?: (string | null) | FolderInterface;
+  folder?: (number | null) | FolderInterface;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -366,18 +464,18 @@ export interface Media {
  * via the `definition` "payload-folders".
  */
 export interface FolderInterface {
-  id: string;
+  id: number;
   name: string;
-  folder?: (string | null) | FolderInterface;
+  folder?: (number | null) | FolderInterface;
   documentsAndFolders?: {
     docs?: (
       | {
           relationTo?: 'payload-folders';
-          value: string | FolderInterface;
+          value: number | FolderInterface;
         }
       | {
           relationTo?: 'media';
-          value: string | Media;
+          value: number | Media;
         }
     )[];
     hasNextPage?: boolean;
@@ -392,17 +490,17 @@ export interface FolderInterface {
  * via the `definition` "categories".
  */
 export interface Category {
-  id: string;
+  id: number;
   title: string;
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
   generateSlug?: boolean | null;
   slug: string;
-  parent?: (string | null) | Category;
+  parent?: (number | null) | Category;
   breadcrumbs?:
     | {
-        doc?: (string | null) | Category;
+        doc?: (number | null) | Category;
         url?: string | null;
         label?: string | null;
         id?: string | null;
@@ -416,8 +514,9 @@ export interface Category {
  * via the `definition` "users".
  */
 export interface User {
-  id: string;
+  id: number;
   name?: string | null;
+  roles: ('admin' | 'editor')[];
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -435,6 +534,803 @@ export interface User {
       }[]
     | null;
   password?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "AdvancedHeroBlock".
+ */
+export interface AdvancedHeroBlock {
+  layout: 'split-image' | 'centered-bg' | 'gradient-overlay' | 'layered-images' | 'minimal' | 'high-impact';
+  contentAlignment?: ('left' | 'center' | 'right') | null;
+  /**
+   * Small text above the main heading (e.g., "About Us")
+   */
+  eyebrow?: string | null;
+  /**
+   * Lucide icon name (optional)
+   */
+  eyebrowIcon?: string | null;
+  /**
+   * Large bold heading - can include highlighted text
+   */
+  heading: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  /**
+   * Words to highlight with underline or background accent
+   */
+  highlightedWords?:
+    | {
+        word: string;
+        highlightStyle?: ('underline' | 'background' | 'gradient' | 'color') | null;
+        /**
+         * Hex color for the highlight
+         */
+        color?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Supporting text below the heading
+   */
+  description?: string | null;
+  links?:
+    | {
+        link: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: number | Post;
+              } | null);
+          url?: string | null;
+          label: string;
+          /**
+           * Choose how the link should be rendered.
+           */
+          appearance?: ('default' | 'outline') | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  media?: {
+    primaryImage?: (number | null) | Media;
+    /**
+     * Smaller foreground image for layered effect
+     */
+    secondaryImage?: (number | null) | Media;
+    imagePosition?: ('left' | 'right') | null;
+    imageShadow?: ('none' | 'sm' | 'md' | 'lg' | 'xl' | '2xl') | null;
+    imageRadius?: ('none' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl') | null;
+  };
+  /**
+   * Show key metrics below the hero content (e.g., "10+" "50+" "2")
+   */
+  statistics?:
+    | {
+        /**
+         * E.g., "10+", "50+", "2"
+         */
+        value: string;
+        label: string;
+        color?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Small card or callout in bottom-right (like "Innovation First")
+   */
+  featureHighlight?: {
+    enabled?: boolean | null;
+    /**
+     * Lucide icon name
+     */
+    icon?: string | null;
+    title?: string | null;
+    description?: string | null;
+  };
+  /**
+   * Control content width and container behavior
+   */
+  container?: {
+    /**
+     * Wrap content in a max-width container
+     */
+    enabled?: boolean | null;
+    maxWidth?: ('xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl') | null;
+  };
+  /**
+   * Control padding and margin for this block
+   */
+  spacing?: {
+    paddingTop?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+    paddingRight?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+    paddingBottom?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+    paddingLeft?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+    marginTop?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+    marginRight?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+    marginBottom?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+    marginLeft?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+  };
+  /**
+   * Configure background style, color, gradient, or image
+   */
+  background?: {
+    type?: ('none' | 'color' | 'gradient' | 'image' | 'pattern' | 'video') | null;
+    /**
+     * Hex color (e.g., #ffffff) or theme color (e.g., primary-500)
+     */
+    color?: string | null;
+    gradient?:
+      | ('none' | 'primary' | 'secondary' | 'ocean' | 'sunset' | 'forest' | 'fire' | 'violet' | 'mesh' | 'custom')
+      | null;
+    /**
+     * CSS gradient (e.g., linear-gradient(135deg, #667eea 0%, #764ba2 100%))
+     */
+    customGradient?: string | null;
+    image?: (number | null) | Media;
+    imageSize?: ('cover' | 'contain' | 'auto') | null;
+    imagePosition?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+    overlay?: {
+      enabled?: boolean | null;
+      color?: string | null;
+      opacity?: ('0' | '10' | '20' | '30' | '40' | '50' | '60' | '70' | '80' | '90' | '100') | null;
+    };
+  };
+  /**
+   * Configure borders and corner radius
+   */
+  border?: {
+    style?: ('none' | 'solid' | 'dashed' | 'dotted' | 'double') | null;
+    width?: number | null;
+    color?: string | null;
+    radius?: {
+      preset?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+      /**
+       * Enable individual corner radius control
+       */
+      customCorners?: boolean | null;
+      topLeft?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+      topRight?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+      bottomRight?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+      bottomLeft?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+    };
+  };
+  /**
+   * Add depth with shadows or glow effects
+   */
+  shadow?: {
+    preset?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | 'inner' | 'glow') | null;
+    /**
+     * CSS box-shadow value
+     */
+    customShadow?: string | null;
+  };
+  animation?: {
+    type?: ('none' | 'fadeIn' | 'fadeUp' | 'fadeDown' | 'fadeLeft' | 'fadeRight' | 'zoomIn') | null;
+    duration?: number | null;
+    delay?: number | null;
+  };
+  /**
+   * Optional unique ID for anchor links
+   */
+  blockId?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'advancedHero';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "GridBlock".
+ */
+export interface GridBlock {
+  gridSettings: {
+    /**
+     * Number of columns on desktop screens
+     */
+    columns: number;
+    columnsTablet?: number | null;
+    columnsMobile?: number | null;
+    gap?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12') | null;
+    /**
+     * Row height behavior
+     */
+    autoRows?: ('auto' | 'min-content' | 'max-content' | '1fr') | null;
+    alignItems?: ('start' | 'center' | 'end' | 'stretch') | null;
+    justifyItems?: ('start' | 'center' | 'end' | 'stretch') | null;
+  };
+  items?:
+    | {
+        columnSpan?: {
+          desktop?: number | null;
+          tablet?: number | null;
+          mobile?: number | null;
+        };
+        /**
+         * How many rows this item should span
+         */
+        rowSpan?: number | null;
+        content?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        itemDesign?: {
+          /**
+           * Configure background style, color, gradient, or image
+           */
+          background?: {
+            type?: ('none' | 'color' | 'gradient' | 'image' | 'pattern' | 'video') | null;
+            /**
+             * Hex color (e.g., #ffffff) or theme color (e.g., primary-500)
+             */
+            color?: string | null;
+            gradient?:
+              | (
+                  | 'none'
+                  | 'primary'
+                  | 'secondary'
+                  | 'ocean'
+                  | 'sunset'
+                  | 'forest'
+                  | 'fire'
+                  | 'violet'
+                  | 'mesh'
+                  | 'custom'
+                )
+              | null;
+            /**
+             * CSS gradient (e.g., linear-gradient(135deg, #667eea 0%, #764ba2 100%))
+             */
+            customGradient?: string | null;
+            image?: (number | null) | Media;
+            imageSize?: ('cover' | 'contain' | 'auto') | null;
+            imagePosition?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+            overlay?: {
+              enabled?: boolean | null;
+              color?: string | null;
+              opacity?: ('0' | '10' | '20' | '30' | '40' | '50' | '60' | '70' | '80' | '90' | '100') | null;
+            };
+          };
+          /**
+           * Configure borders and corner radius
+           */
+          border?: {
+            style?: ('none' | 'solid' | 'dashed' | 'dotted' | 'double') | null;
+            width?: number | null;
+            color?: string | null;
+            radius?: {
+              preset?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+              /**
+               * Enable individual corner radius control
+               */
+              customCorners?: boolean | null;
+              topLeft?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+              topRight?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+              bottomRight?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+              bottomLeft?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+            };
+          };
+          /**
+           * Add depth with shadows or glow effects
+           */
+          shadow?: {
+            preset?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | 'inner' | 'glow') | null;
+            /**
+             * CSS box-shadow value
+             */
+            customShadow?: string | null;
+          };
+          padding?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12') | null;
+        };
+        animation?: {
+          type?: ('none' | 'fadeIn' | 'fadeUp' | 'fadeDown' | 'fadeLeft' | 'fadeRight' | 'zoomIn') | null;
+          duration?: number | null;
+          delay?: number | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Control content width and container behavior
+   */
+  container?: {
+    /**
+     * Wrap content in a max-width container
+     */
+    enabled?: boolean | null;
+    maxWidth?: ('xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl') | null;
+  };
+  /**
+   * Control padding and margin for this block
+   */
+  spacing?: {
+    paddingTop?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+    paddingRight?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+    paddingBottom?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+    paddingLeft?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+    marginTop?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+    marginRight?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+    marginBottom?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+    marginLeft?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+  };
+  /**
+   * Configure background style, color, gradient, or image
+   */
+  background?: {
+    type?: ('none' | 'color' | 'gradient' | 'image' | 'pattern' | 'video') | null;
+    /**
+     * Hex color (e.g., #ffffff) or theme color (e.g., primary-500)
+     */
+    color?: string | null;
+    gradient?:
+      | ('none' | 'primary' | 'secondary' | 'ocean' | 'sunset' | 'forest' | 'fire' | 'violet' | 'mesh' | 'custom')
+      | null;
+    /**
+     * CSS gradient (e.g., linear-gradient(135deg, #667eea 0%, #764ba2 100%))
+     */
+    customGradient?: string | null;
+    image?: (number | null) | Media;
+    imageSize?: ('cover' | 'contain' | 'auto') | null;
+    imagePosition?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+    overlay?: {
+      enabled?: boolean | null;
+      color?: string | null;
+      opacity?: ('0' | '10' | '20' | '30' | '40' | '50' | '60' | '70' | '80' | '90' | '100') | null;
+    };
+  };
+  /**
+   * Configure borders and corner radius
+   */
+  border?: {
+    style?: ('none' | 'solid' | 'dashed' | 'dotted' | 'double') | null;
+    width?: number | null;
+    color?: string | null;
+    radius?: {
+      preset?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+      /**
+       * Enable individual corner radius control
+       */
+      customCorners?: boolean | null;
+      topLeft?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+      topRight?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+      bottomRight?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+      bottomLeft?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+    };
+  };
+  /**
+   * Add depth with shadows or glow effects
+   */
+  shadow?: {
+    preset?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | 'inner' | 'glow') | null;
+    /**
+     * CSS box-shadow value
+     */
+    customShadow?: string | null;
+  };
+  animation?: {
+    type?: ('none' | 'fadeIn' | 'fadeUp' | 'fadeDown' | 'fadeLeft' | 'fadeRight' | 'zoomIn') | null;
+    duration?: number | null;
+    delay?: number | null;
+  };
+  /**
+   * Optional unique ID for anchor links
+   */
+  blockId?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'grid';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageTextBlock".
+ */
+export interface ImageTextBlock {
+  layout: 'image-right' | 'image-left' | 'image-top' | 'image-bottom' | 'overlapping';
+  image: number | Media;
+  imageSettings?: {
+    aspectRatio?: ('1/1' | '16/9' | '4/5' | '21/9' | 'auto') | null;
+    objectFit?: ('cover' | 'contain' | 'fill') | null;
+    radius?: ('none' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl') | null;
+    shadow?: ('none' | 'sm' | 'md' | 'lg' | 'xl' | '2xl') | null;
+  };
+  eyebrow?: string | null;
+  heading: string;
+  headingLevel?: ('h2' | 'h3' | 'h4') | null;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  links?:
+    | {
+        link: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: number | Post;
+              } | null);
+          url?: string | null;
+          label: string;
+          /**
+           * Choose how the link should be rendered.
+           */
+          appearance?: ('default' | 'outline') | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  features?:
+    | {
+        /**
+         * Lucide icon name
+         */
+        icon?: string | null;
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Control content width and container behavior
+   */
+  container?: {
+    /**
+     * Wrap content in a max-width container
+     */
+    enabled?: boolean | null;
+    maxWidth?: ('xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl') | null;
+  };
+  /**
+   * Control padding and margin for this block
+   */
+  spacing?: {
+    paddingTop?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+    paddingRight?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+    paddingBottom?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+    paddingLeft?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+    marginTop?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+    marginRight?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+    marginBottom?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+    marginLeft?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+  };
+  /**
+   * Configure background style, color, gradient, or image
+   */
+  background?: {
+    type?: ('none' | 'color' | 'gradient' | 'image' | 'pattern' | 'video') | null;
+    /**
+     * Hex color (e.g., #ffffff) or theme color (e.g., primary-500)
+     */
+    color?: string | null;
+    gradient?:
+      | ('none' | 'primary' | 'secondary' | 'ocean' | 'sunset' | 'forest' | 'fire' | 'violet' | 'mesh' | 'custom')
+      | null;
+    /**
+     * CSS gradient (e.g., linear-gradient(135deg, #667eea 0%, #764ba2 100%))
+     */
+    customGradient?: string | null;
+    image?: (number | null) | Media;
+    imageSize?: ('cover' | 'contain' | 'auto') | null;
+    imagePosition?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+    overlay?: {
+      enabled?: boolean | null;
+      color?: string | null;
+      opacity?: ('0' | '10' | '20' | '30' | '40' | '50' | '60' | '70' | '80' | '90' | '100') | null;
+    };
+  };
+  /**
+   * Configure borders and corner radius
+   */
+  border?: {
+    style?: ('none' | 'solid' | 'dashed' | 'dotted' | 'double') | null;
+    width?: number | null;
+    color?: string | null;
+    radius?: {
+      preset?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+      /**
+       * Enable individual corner radius control
+       */
+      customCorners?: boolean | null;
+      topLeft?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+      topRight?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+      bottomRight?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+      bottomLeft?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+    };
+  };
+  /**
+   * Add depth with shadows or glow effects
+   */
+  shadow?: {
+    preset?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | 'inner' | 'glow') | null;
+    /**
+     * CSS box-shadow value
+     */
+    customShadow?: string | null;
+  };
+  animation?: {
+    type?: ('none' | 'fadeIn' | 'fadeUp' | 'fadeDown' | 'fadeLeft' | 'fadeRight' | 'zoomIn') | null;
+    duration?: number | null;
+    delay?: number | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'imageText';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CardGridBlock".
+ */
+export interface CardGridBlock {
+  heading?: string | null;
+  description?: string | null;
+  gridColumns?: {
+    desktop?: ('2' | '3' | '4') | null;
+    tablet?: ('1' | '2' | '3') | null;
+    mobile?: ('1' | '2') | null;
+  };
+  cards?:
+    | {
+        image?: (number | null) | Media;
+        /**
+         * Lucide icon name
+         */
+        icon?: string | null;
+        eyebrow?: string | null;
+        title: string;
+        description?: string | null;
+        link?: {
+          label?: string | null;
+          url?: string | null;
+        };
+        cardStyle?: {
+          /**
+           * Configure background style, color, gradient, or image
+           */
+          background?: {
+            type?: ('none' | 'color' | 'gradient' | 'image' | 'pattern' | 'video') | null;
+            /**
+             * Hex color (e.g., #ffffff) or theme color (e.g., primary-500)
+             */
+            color?: string | null;
+            gradient?:
+              | (
+                  | 'none'
+                  | 'primary'
+                  | 'secondary'
+                  | 'ocean'
+                  | 'sunset'
+                  | 'forest'
+                  | 'fire'
+                  | 'violet'
+                  | 'mesh'
+                  | 'custom'
+                )
+              | null;
+            /**
+             * CSS gradient (e.g., linear-gradient(135deg, #667eea 0%, #764ba2 100%))
+             */
+            customGradient?: string | null;
+            image?: (number | null) | Media;
+            imageSize?: ('cover' | 'contain' | 'auto') | null;
+            imagePosition?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+            overlay?: {
+              enabled?: boolean | null;
+              color?: string | null;
+              opacity?: ('0' | '10' | '20' | '30' | '40' | '50' | '60' | '70' | '80' | '90' | '100') | null;
+            };
+          };
+          /**
+           * Configure borders and corner radius
+           */
+          border?: {
+            style?: ('none' | 'solid' | 'dashed' | 'dotted' | 'double') | null;
+            width?: number | null;
+            color?: string | null;
+            radius?: {
+              preset?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+              /**
+               * Enable individual corner radius control
+               */
+              customCorners?: boolean | null;
+              topLeft?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+              topRight?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+              bottomRight?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+              bottomLeft?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+            };
+          };
+          hoverEffect?: ('none' | 'lift' | 'glow' | 'scale' | 'border') | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Default styles applied to all cards (can be overridden per card)
+   */
+  cardDefaults?: {
+    /**
+     * Configure background style, color, gradient, or image
+     */
+    background?: {
+      type?: ('none' | 'color' | 'gradient' | 'image' | 'pattern' | 'video') | null;
+      /**
+       * Hex color (e.g., #ffffff) or theme color (e.g., primary-500)
+       */
+      color?: string | null;
+      gradient?:
+        | ('none' | 'primary' | 'secondary' | 'ocean' | 'sunset' | 'forest' | 'fire' | 'violet' | 'mesh' | 'custom')
+        | null;
+      /**
+       * CSS gradient (e.g., linear-gradient(135deg, #667eea 0%, #764ba2 100%))
+       */
+      customGradient?: string | null;
+      image?: (number | null) | Media;
+      imageSize?: ('cover' | 'contain' | 'auto') | null;
+      imagePosition?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+      overlay?: {
+        enabled?: boolean | null;
+        color?: string | null;
+        opacity?: ('0' | '10' | '20' | '30' | '40' | '50' | '60' | '70' | '80' | '90' | '100') | null;
+      };
+    };
+    /**
+     * Configure borders and corner radius
+     */
+    border?: {
+      style?: ('none' | 'solid' | 'dashed' | 'dotted' | 'double') | null;
+      width?: number | null;
+      color?: string | null;
+      radius?: {
+        preset?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+        /**
+         * Enable individual corner radius control
+         */
+        customCorners?: boolean | null;
+        topLeft?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+        topRight?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+        bottomRight?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+        bottomLeft?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+      };
+    };
+    /**
+     * Add depth with shadows or glow effects
+     */
+    shadow?: {
+      preset?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | 'inner' | 'glow') | null;
+      /**
+       * CSS box-shadow value
+       */
+      customShadow?: string | null;
+    };
+    padding?: ('4' | '6' | '8' | '12') | null;
+  };
+  /**
+   * Control content width and container behavior
+   */
+  container?: {
+    /**
+     * Wrap content in a max-width container
+     */
+    enabled?: boolean | null;
+    maxWidth?: ('xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl') | null;
+  };
+  /**
+   * Control padding and margin for this block
+   */
+  spacing?: {
+    paddingTop?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+    paddingRight?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+    paddingBottom?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+    paddingLeft?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+    marginTop?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+    marginRight?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+    marginBottom?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+    marginLeft?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+  };
+  /**
+   * Configure background style, color, gradient, or image
+   */
+  background?: {
+    type?: ('none' | 'color' | 'gradient' | 'image' | 'pattern' | 'video') | null;
+    /**
+     * Hex color (e.g., #ffffff) or theme color (e.g., primary-500)
+     */
+    color?: string | null;
+    gradient?:
+      | ('none' | 'primary' | 'secondary' | 'ocean' | 'sunset' | 'forest' | 'fire' | 'violet' | 'mesh' | 'custom')
+      | null;
+    /**
+     * CSS gradient (e.g., linear-gradient(135deg, #667eea 0%, #764ba2 100%))
+     */
+    customGradient?: string | null;
+    image?: (number | null) | Media;
+    imageSize?: ('cover' | 'contain' | 'auto') | null;
+    imagePosition?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+    overlay?: {
+      enabled?: boolean | null;
+      color?: string | null;
+      opacity?: ('0' | '10' | '20' | '30' | '40' | '50' | '60' | '70' | '80' | '90' | '100') | null;
+    };
+  };
+  /**
+   * Configure borders and corner radius
+   */
+  border?: {
+    style?: ('none' | 'solid' | 'dashed' | 'dotted' | 'double') | null;
+    width?: number | null;
+    color?: string | null;
+    radius?: {
+      preset?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+      /**
+       * Enable individual corner radius control
+       */
+      customCorners?: boolean | null;
+      topLeft?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+      topRight?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+      bottomRight?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+      bottomLeft?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+    };
+  };
+  /**
+   * Add depth with shadows or glow effects
+   */
+  shadow?: {
+    preset?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | 'inner' | 'glow') | null;
+    /**
+     * CSS box-shadow value
+     */
+    customShadow?: string | null;
+  };
+  animation?: {
+    type?: ('none' | 'fadeIn' | 'fadeUp' | 'fadeDown' | 'fadeLeft' | 'fadeRight' | 'zoomIn') | null;
+    duration?: number | null;
+    delay?: number | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'cardGrid';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -464,11 +1360,11 @@ export interface CallToActionBlock {
           reference?:
             | ({
                 relationTo: 'pages';
-                value: string | Page;
+                value: number | Page;
               } | null)
             | ({
                 relationTo: 'posts';
-                value: string | Post;
+                value: number | Post;
               } | null);
           url?: string | null;
           label: string;
@@ -480,6 +1376,11 @@ export interface CallToActionBlock {
         id?: string | null;
       }[]
     | null;
+  animation?: {
+    type?: ('none' | 'fadeIn' | 'fadeUp' | 'fadeDown' | 'fadeLeft' | 'fadeRight' | 'zoomIn') | null;
+    duration?: number | null;
+    delay?: number | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'cta';
@@ -514,11 +1415,11 @@ export interface ContentBlock {
           reference?:
             | ({
                 relationTo: 'pages';
-                value: string | Page;
+                value: number | Page;
               } | null)
             | ({
                 relationTo: 'posts';
-                value: string | Post;
+                value: number | Post;
               } | null);
           url?: string | null;
           label: string;
@@ -530,6 +1431,11 @@ export interface ContentBlock {
         id?: string | null;
       }[]
     | null;
+  animation?: {
+    type?: ('none' | 'fadeIn' | 'fadeUp' | 'fadeDown' | 'fadeLeft' | 'fadeRight' | 'zoomIn') | null;
+    duration?: number | null;
+    delay?: number | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'content';
@@ -539,7 +1445,7 @@ export interface ContentBlock {
  * via the `definition` "MediaBlock".
  */
 export interface MediaBlock {
-  media: string | Media;
+  media: number | Media;
   id?: string | null;
   blockName?: string | null;
   blockType: 'mediaBlock';
@@ -566,14 +1472,19 @@ export interface ArchiveBlock {
   } | null;
   populateBy?: ('collection' | 'selection') | null;
   relationTo?: 'posts' | null;
-  categories?: (string | Category)[] | null;
+  categories?: (number | Category)[] | null;
   limit?: number | null;
   selectedDocs?:
     | {
         relationTo: 'posts';
-        value: string | Post;
+        value: number | Post;
       }[]
     | null;
+  animation?: {
+    type?: ('none' | 'fadeIn' | 'fadeUp' | 'fadeDown' | 'fadeLeft' | 'fadeRight' | 'zoomIn') | null;
+    duration?: number | null;
+    delay?: number | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'archive';
@@ -583,7 +1494,7 @@ export interface ArchiveBlock {
  * via the `definition` "FormBlock".
  */
 export interface FormBlock {
-  form: string | Form;
+  form: number | Form;
   enableIntro?: boolean | null;
   introContent?: {
     root: {
@@ -600,6 +1511,11 @@ export interface FormBlock {
     };
     [k: string]: unknown;
   } | null;
+  animation?: {
+    type?: ('none' | 'fadeIn' | 'fadeUp' | 'fadeDown' | 'fadeLeft' | 'fadeRight' | 'zoomIn') | null;
+    duration?: number | null;
+    delay?: number | null;
+  };
   id?: string | null;
   blockName?: string | null;
   blockType: 'formBlock';
@@ -609,7 +1525,7 @@ export interface FormBlock {
  * via the `definition` "forms".
  */
 export interface Form {
-  id: string;
+  id: number;
   title: string;
   fields?:
     | (
@@ -780,10 +1696,489 @@ export interface Form {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HeroBlock".
+ */
+export interface HeroBlock {
+  type?: ('simple' | 'split' | 'video') | null;
+  richText?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  links?:
+    | {
+        link: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: number | Post;
+              } | null);
+          url?: string | null;
+          label: string;
+          /**
+           * Choose how the link should be rendered.
+           */
+          appearance?: ('default' | 'outline') | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  media?: (number | null) | Media;
+  animation?: {
+    type?: ('none' | 'fadeIn' | 'fadeUp' | 'fadeDown' | 'fadeLeft' | 'fadeRight' | 'zoomIn') | null;
+    duration?: number | null;
+    delay?: number | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'hero';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FeaturesBlock".
+ */
+export interface FeaturesBlock {
+  style?: ('default' | 'cards' | 'hover-glow' | 'glass' | 'mosaic') | null;
+  cards?:
+    | {
+        title: string;
+        description?: string | null;
+        iconType?: ('upload' | 'icon') | null;
+        icon?: (number | null) | Media;
+        iconName?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  animation?: {
+    type?: ('none' | 'fadeIn' | 'fadeUp' | 'fadeDown' | 'fadeLeft' | 'fadeRight' | 'zoomIn') | null;
+    duration?: number | null;
+    delay?: number | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'features';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MarqueeBlock".
+ */
+export interface MarqueeBlock {
+  items?:
+    | {
+        logo: number | Media;
+        id?: string | null;
+      }[]
+    | null;
+  direction?: ('left' | 'right') | null;
+  speed?: number | null;
+  animation?: {
+    type?: ('none' | 'fadeIn' | 'fadeUp' | 'fadeDown' | 'fadeLeft' | 'fadeRight' | 'zoomIn') | null;
+    duration?: number | null;
+    delay?: number | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'marquee';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PricingBlock".
+ */
+export interface PricingBlock {
+  plans?:
+    | {
+        title: string;
+        price: string;
+        features?:
+          | {
+              feature?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        isPopular?: boolean | null;
+        links?:
+          | {
+              link: {
+                type?: ('reference' | 'custom') | null;
+                newTab?: boolean | null;
+                reference?:
+                  | ({
+                      relationTo: 'pages';
+                      value: number | Page;
+                    } | null)
+                  | ({
+                      relationTo: 'posts';
+                      value: number | Post;
+                    } | null);
+                url?: string | null;
+                label: string;
+                /**
+                 * Choose how the link should be rendered.
+                 */
+                appearance?: ('default' | 'outline') | null;
+              };
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  animation?: {
+    type?: ('none' | 'fadeIn' | 'fadeUp' | 'fadeDown' | 'fadeLeft' | 'fadeRight' | 'zoomIn') | null;
+    duration?: number | null;
+    delay?: number | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'pricing';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "AccordionBlock".
+ */
+export interface AccordionBlock {
+  title?: string | null;
+  items?:
+    | {
+        question: string;
+        answer: string;
+        id?: string | null;
+      }[]
+    | null;
+  animation?: {
+    type?: ('none' | 'fadeIn' | 'fadeUp' | 'fadeDown' | 'fadeLeft' | 'fadeRight' | 'zoomIn') | null;
+    duration?: number | null;
+    delay?: number | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'accordion';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StatementBlock".
+ */
+export interface StatementBlock {
+  statement: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  links?:
+    | {
+        link: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: number | Post;
+              } | null);
+          url?: string | null;
+          label: string;
+          /**
+           * Choose how the link should be rendered.
+           */
+          appearance?: ('default' | 'outline') | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  settings?: {
+    background?: ('default' | 'primary' | 'dark' | 'gradient') | null;
+  };
+  animation?: {
+    type?: ('none' | 'fadeIn' | 'fadeUp' | 'fadeDown' | 'fadeLeft' | 'fadeRight' | 'zoomIn') | null;
+    duration?: number | null;
+    delay?: number | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'statement';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StepsBlock".
+ */
+export interface StepsBlock {
+  layout?: ('vertical' | 'horizontal') | null;
+  steps?:
+    | {
+        title: string;
+        description?: string | null;
+        media?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  animation?: {
+    type?: ('none' | 'fadeIn' | 'fadeUp' | 'fadeDown' | 'fadeLeft' | 'fadeRight' | 'zoomIn') | null;
+    duration?: number | null;
+    delay?: number | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'steps';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BentoBlock".
+ */
+export interface BentoBlock {
+  cards?:
+    | {
+        title: string;
+        content?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        links?:
+          | {
+              url?: string | null;
+              label?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        media?: (number | null) | Media;
+        size?: ('standard' | 'wide' | 'tall' | 'big') | null;
+        id?: string | null;
+      }[]
+    | null;
+  animation?: {
+    type?: ('none' | 'fadeIn' | 'fadeUp' | 'fadeDown' | 'fadeLeft' | 'fadeRight' | 'zoomIn') | null;
+    duration?: number | null;
+    delay?: number | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'bento';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StatisticsBlock".
+ */
+export interface StatisticsBlock {
+  style?: ('minimal' | 'cards' | 'gradient') | null;
+  stats?:
+    | {
+        value: number;
+        prefix?: string | null;
+        suffix?: string | null;
+        label: string;
+        description?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  animation?: {
+    type?: ('none' | 'fadeIn' | 'fadeUp' | 'fadeDown' | 'fadeLeft' | 'fadeRight' | 'zoomIn') | null;
+    duration?: number | null;
+    delay?: number | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'statistics';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TestimonialsBlock".
+ */
+export interface TestimonialsBlock {
+  title?: string | null;
+  description?: string | null;
+  layout?: ('carousel' | 'grid') | null;
+  testimonials?:
+    | {
+        quote: string;
+        author: string;
+        role?: string | null;
+        company?: string | null;
+        image?: (number | null) | Media;
+        rating?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  animation?: {
+    type?: ('none' | 'fadeIn' | 'fadeUp' | 'fadeDown' | 'fadeLeft' | 'fadeRight' | 'zoomIn') | null;
+    duration?: number | null;
+    delay?: number | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'testimonials';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TeamBlock".
+ */
+export interface TeamBlock {
+  title?: string | null;
+  description?: string | null;
+  layout?: ('grid' | 'grid-4') | null;
+  members?:
+    | {
+        name: string;
+        role: string;
+        bio?: string | null;
+        image: number | Media;
+        socialLinks?:
+          | {
+              platform?: ('linkedin' | 'twitter' | 'github' | 'email') | null;
+              url?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  animation?: {
+    type?: ('none' | 'fadeIn' | 'fadeUp' | 'fadeDown' | 'fadeLeft' | 'fadeRight' | 'zoomIn') | null;
+    duration?: number | null;
+    delay?: number | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'team';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "GalleryBlock".
+ */
+export interface GalleryBlock {
+  title?: string | null;
+  description?: string | null;
+  layout?: ('grid' | 'grid-4' | 'masonry') | null;
+  images?:
+    | {
+        image: number | Media;
+        title?: string | null;
+        category?: string | null;
+        description?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  animation?: {
+    type?: ('none' | 'fadeIn' | 'fadeUp' | 'fadeDown' | 'fadeLeft' | 'fadeRight' | 'zoomIn') | null;
+    duration?: number | null;
+    delay?: number | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'gallery';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ServicesBlock".
+ */
+export interface ServicesBlock {
+  title: string;
+  description?: string | null;
+  services: {
+    title: string;
+    description?: string | null;
+    iconType?: ('icon' | 'upload') | null;
+    iconName?: string | null;
+    icon?: (number | null) | Media;
+    image?: (number | null) | Media;
+    link?: {
+      url?: string | null;
+      label?: string | null;
+    };
+    id?: string | null;
+  }[];
+  style?: ('grid' | 'list' | 'carousel' | 'bento') | null;
+  animation?: {
+    type?: ('none' | 'fadeIn' | 'fadeUp' | 'fadeDown' | 'fadeLeft' | 'fadeRight' | 'zoomIn') | null;
+    duration?: number | null;
+    delay?: number | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'services';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PropertyListingsBlock".
+ */
+export interface PropertyListingsBlock {
+  title: string;
+  description?: string | null;
+  properties: {
+    title: string;
+    description?: string | null;
+    price?: string | null;
+    location?: string | null;
+    bedrooms?: number | null;
+    bathrooms?: number | null;
+    sqft?: number | null;
+    image?: (number | null) | Media;
+    gallery?:
+      | {
+          image?: (number | null) | Media;
+          id?: string | null;
+        }[]
+      | null;
+    link?: {
+      url?: string | null;
+      label?: string | null;
+    };
+    id?: string | null;
+  }[];
+  style?: ('grid' | 'list' | 'carousel' | 'map') | null;
+  animation?: {
+    type?: ('none' | 'fadeIn' | 'fadeUp' | 'fadeDown' | 'fadeLeft' | 'fadeRight' | 'zoomIn') | null;
+    duration?: number | null;
+    delay?: number | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'propertyListings';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
 export interface Redirect {
-  id: string;
+  id: number;
   /**
    * You will need to rebuild the website when changing this field.
    */
@@ -793,11 +2188,11 @@ export interface Redirect {
     reference?:
       | ({
           relationTo: 'pages';
-          value: string | Page;
+          value: number | Page;
         } | null)
       | ({
           relationTo: 'posts';
-          value: string | Post;
+          value: number | Post;
         } | null);
     url?: string | null;
   };
@@ -809,8 +2204,8 @@ export interface Redirect {
  * via the `definition` "form-submissions".
  */
 export interface FormSubmission {
-  id: string;
-  form: string | Form;
+  id: number;
+  form: number | Form;
   submissionData?:
     | {
         field: string;
@@ -828,18 +2223,18 @@ export interface FormSubmission {
  * via the `definition` "search".
  */
 export interface Search {
-  id: string;
+  id: number;
   title?: string | null;
   priority?: number | null;
   doc: {
     relationTo: 'posts';
-    value: string | Post;
+    value: number | Post;
   };
   slug?: string | null;
   meta?: {
     title?: string | null;
     description?: string | null;
-    image?: (string | null) | Media;
+    image?: (number | null) | Media;
   };
   categories?:
     | {
@@ -857,7 +2252,7 @@ export interface Search {
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
-  id: string;
+  id: number;
   key: string;
   data:
     | {
@@ -874,7 +2269,7 @@ export interface PayloadKv {
  * via the `definition` "payload-jobs".
  */
 export interface PayloadJob {
-  id: string;
+  id: number;
   /**
    * Input data provided to the job
    */
@@ -966,52 +2361,52 @@ export interface PayloadJob {
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
-  id: string;
+  id: number;
   document?:
     | ({
         relationTo: 'pages';
-        value: string | Page;
+        value: number | Page;
       } | null)
     | ({
         relationTo: 'posts';
-        value: string | Post;
+        value: number | Post;
       } | null)
     | ({
         relationTo: 'media';
-        value: string | Media;
+        value: number | Media;
       } | null)
     | ({
         relationTo: 'categories';
-        value: string | Category;
+        value: number | Category;
       } | null)
     | ({
         relationTo: 'users';
-        value: string | User;
+        value: number | User;
       } | null)
     | ({
         relationTo: 'redirects';
-        value: string | Redirect;
+        value: number | Redirect;
       } | null)
     | ({
         relationTo: 'forms';
-        value: string | Form;
+        value: number | Form;
       } | null)
     | ({
         relationTo: 'form-submissions';
-        value: string | FormSubmission;
+        value: number | FormSubmission;
       } | null)
     | ({
         relationTo: 'search';
-        value: string | Search;
+        value: number | Search;
       } | null)
     | ({
         relationTo: 'payload-folders';
-        value: string | FolderInterface;
+        value: number | FolderInterface;
       } | null);
   globalSlug?: string | null;
   user: {
     relationTo: 'users';
-    value: string | User;
+    value: number | User;
   };
   updatedAt: string;
   createdAt: string;
@@ -1021,10 +2416,10 @@ export interface PayloadLockedDocument {
  * via the `definition` "payload-preferences".
  */
 export interface PayloadPreference {
-  id: string;
+  id: number;
   user: {
     relationTo: 'users';
-    value: string | User;
+    value: number | User;
   };
   key?: string | null;
   value?:
@@ -1044,7 +2439,7 @@ export interface PayloadPreference {
  * via the `definition` "payload-migrations".
  */
 export interface PayloadMigration {
-  id: string;
+  id: number;
   name?: string | null;
   batch?: number | null;
   updatedAt: string;
@@ -1077,15 +2472,86 @@ export interface PagesSelect<T extends boolean = true> {
               id?: T;
             };
         media?: T;
+        spacing?:
+          | T
+          | {
+              paddingTop?: T;
+              paddingRight?: T;
+              paddingBottom?: T;
+              paddingLeft?: T;
+              marginTop?: T;
+              marginRight?: T;
+              marginBottom?: T;
+              marginLeft?: T;
+            };
+        background?:
+          | T
+          | {
+              type?: T;
+              color?: T;
+              gradient?: T;
+              customGradient?: T;
+              image?: T;
+              imageSize?: T;
+              imagePosition?: T;
+              overlay?:
+                | T
+                | {
+                    enabled?: T;
+                    color?: T;
+                    opacity?: T;
+                  };
+            };
+        border?:
+          | T
+          | {
+              style?: T;
+              width?: T;
+              color?: T;
+              radius?:
+                | T
+                | {
+                    preset?: T;
+                    customCorners?: T;
+                    topLeft?: T;
+                    topRight?: T;
+                    bottomRight?: T;
+                    bottomLeft?: T;
+                  };
+            };
+        shadow?:
+          | T
+          | {
+              preset?: T;
+              customShadow?: T;
+            };
       };
   layout?:
     | T
     | {
+        advancedHero?: T | AdvancedHeroBlockSelect<T>;
+        grid?: T | GridBlockSelect<T>;
+        imageText?: T | ImageTextBlockSelect<T>;
+        cardGrid?: T | CardGridBlockSelect<T>;
         cta?: T | CallToActionBlockSelect<T>;
         content?: T | ContentBlockSelect<T>;
         mediaBlock?: T | MediaBlockSelect<T>;
         archive?: T | ArchiveBlockSelect<T>;
         formBlock?: T | FormBlockSelect<T>;
+        hero?: T | HeroBlockSelect<T>;
+        features?: T | FeaturesBlockSelect<T>;
+        marquee?: T | MarqueeBlockSelect<T>;
+        pricing?: T | PricingBlockSelect<T>;
+        accordion?: T | AccordionBlockSelect<T>;
+        statement?: T | StatementBlockSelect<T>;
+        steps?: T | StepsBlockSelect<T>;
+        bento?: T | BentoBlockSelect<T>;
+        statistics?: T | StatisticsBlockSelect<T>;
+        testimonials?: T | TestimonialsBlockSelect<T>;
+        team?: T | TeamBlockSelect<T>;
+        gallery?: T | GalleryBlockSelect<T>;
+        services?: T | ServicesBlockSelect<T>;
+        propertyListings?: T | PropertyListingsBlockSelect<T>;
       };
   meta?:
     | T
@@ -1100,6 +2566,583 @@ export interface PagesSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "AdvancedHeroBlock_select".
+ */
+export interface AdvancedHeroBlockSelect<T extends boolean = true> {
+  layout?: T;
+  contentAlignment?: T;
+  eyebrow?: T;
+  eyebrowIcon?: T;
+  heading?: T;
+  highlightedWords?:
+    | T
+    | {
+        word?: T;
+        highlightStyle?: T;
+        color?: T;
+        id?: T;
+      };
+  description?: T;
+  links?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+              appearance?: T;
+            };
+        id?: T;
+      };
+  media?:
+    | T
+    | {
+        primaryImage?: T;
+        secondaryImage?: T;
+        imagePosition?: T;
+        imageShadow?: T;
+        imageRadius?: T;
+      };
+  statistics?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        color?: T;
+        id?: T;
+      };
+  featureHighlight?:
+    | T
+    | {
+        enabled?: T;
+        icon?: T;
+        title?: T;
+        description?: T;
+      };
+  container?:
+    | T
+    | {
+        enabled?: T;
+        maxWidth?: T;
+      };
+  spacing?:
+    | T
+    | {
+        paddingTop?: T;
+        paddingRight?: T;
+        paddingBottom?: T;
+        paddingLeft?: T;
+        marginTop?: T;
+        marginRight?: T;
+        marginBottom?: T;
+        marginLeft?: T;
+      };
+  background?:
+    | T
+    | {
+        type?: T;
+        color?: T;
+        gradient?: T;
+        customGradient?: T;
+        image?: T;
+        imageSize?: T;
+        imagePosition?: T;
+        overlay?:
+          | T
+          | {
+              enabled?: T;
+              color?: T;
+              opacity?: T;
+            };
+      };
+  border?:
+    | T
+    | {
+        style?: T;
+        width?: T;
+        color?: T;
+        radius?:
+          | T
+          | {
+              preset?: T;
+              customCorners?: T;
+              topLeft?: T;
+              topRight?: T;
+              bottomRight?: T;
+              bottomLeft?: T;
+            };
+      };
+  shadow?:
+    | T
+    | {
+        preset?: T;
+        customShadow?: T;
+      };
+  animation?:
+    | T
+    | {
+        type?: T;
+        duration?: T;
+        delay?: T;
+      };
+  blockId?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "GridBlock_select".
+ */
+export interface GridBlockSelect<T extends boolean = true> {
+  gridSettings?:
+    | T
+    | {
+        columns?: T;
+        columnsTablet?: T;
+        columnsMobile?: T;
+        gap?: T;
+        autoRows?: T;
+        alignItems?: T;
+        justifyItems?: T;
+      };
+  items?:
+    | T
+    | {
+        columnSpan?:
+          | T
+          | {
+              desktop?: T;
+              tablet?: T;
+              mobile?: T;
+            };
+        rowSpan?: T;
+        content?: T;
+        itemDesign?:
+          | T
+          | {
+              background?:
+                | T
+                | {
+                    type?: T;
+                    color?: T;
+                    gradient?: T;
+                    customGradient?: T;
+                    image?: T;
+                    imageSize?: T;
+                    imagePosition?: T;
+                    overlay?:
+                      | T
+                      | {
+                          enabled?: T;
+                          color?: T;
+                          opacity?: T;
+                        };
+                  };
+              border?:
+                | T
+                | {
+                    style?: T;
+                    width?: T;
+                    color?: T;
+                    radius?:
+                      | T
+                      | {
+                          preset?: T;
+                          customCorners?: T;
+                          topLeft?: T;
+                          topRight?: T;
+                          bottomRight?: T;
+                          bottomLeft?: T;
+                        };
+                  };
+              shadow?:
+                | T
+                | {
+                    preset?: T;
+                    customShadow?: T;
+                  };
+              padding?: T;
+            };
+        animation?:
+          | T
+          | {
+              type?: T;
+              duration?: T;
+              delay?: T;
+            };
+        id?: T;
+      };
+  container?:
+    | T
+    | {
+        enabled?: T;
+        maxWidth?: T;
+      };
+  spacing?:
+    | T
+    | {
+        paddingTop?: T;
+        paddingRight?: T;
+        paddingBottom?: T;
+        paddingLeft?: T;
+        marginTop?: T;
+        marginRight?: T;
+        marginBottom?: T;
+        marginLeft?: T;
+      };
+  background?:
+    | T
+    | {
+        type?: T;
+        color?: T;
+        gradient?: T;
+        customGradient?: T;
+        image?: T;
+        imageSize?: T;
+        imagePosition?: T;
+        overlay?:
+          | T
+          | {
+              enabled?: T;
+              color?: T;
+              opacity?: T;
+            };
+      };
+  border?:
+    | T
+    | {
+        style?: T;
+        width?: T;
+        color?: T;
+        radius?:
+          | T
+          | {
+              preset?: T;
+              customCorners?: T;
+              topLeft?: T;
+              topRight?: T;
+              bottomRight?: T;
+              bottomLeft?: T;
+            };
+      };
+  shadow?:
+    | T
+    | {
+        preset?: T;
+        customShadow?: T;
+      };
+  animation?:
+    | T
+    | {
+        type?: T;
+        duration?: T;
+        delay?: T;
+      };
+  blockId?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageTextBlock_select".
+ */
+export interface ImageTextBlockSelect<T extends boolean = true> {
+  layout?: T;
+  image?: T;
+  imageSettings?:
+    | T
+    | {
+        aspectRatio?: T;
+        objectFit?: T;
+        radius?: T;
+        shadow?: T;
+      };
+  eyebrow?: T;
+  heading?: T;
+  headingLevel?: T;
+  content?: T;
+  links?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+              appearance?: T;
+            };
+        id?: T;
+      };
+  features?:
+    | T
+    | {
+        icon?: T;
+        text?: T;
+        id?: T;
+      };
+  container?:
+    | T
+    | {
+        enabled?: T;
+        maxWidth?: T;
+      };
+  spacing?:
+    | T
+    | {
+        paddingTop?: T;
+        paddingRight?: T;
+        paddingBottom?: T;
+        paddingLeft?: T;
+        marginTop?: T;
+        marginRight?: T;
+        marginBottom?: T;
+        marginLeft?: T;
+      };
+  background?:
+    | T
+    | {
+        type?: T;
+        color?: T;
+        gradient?: T;
+        customGradient?: T;
+        image?: T;
+        imageSize?: T;
+        imagePosition?: T;
+        overlay?:
+          | T
+          | {
+              enabled?: T;
+              color?: T;
+              opacity?: T;
+            };
+      };
+  border?:
+    | T
+    | {
+        style?: T;
+        width?: T;
+        color?: T;
+        radius?:
+          | T
+          | {
+              preset?: T;
+              customCorners?: T;
+              topLeft?: T;
+              topRight?: T;
+              bottomRight?: T;
+              bottomLeft?: T;
+            };
+      };
+  shadow?:
+    | T
+    | {
+        preset?: T;
+        customShadow?: T;
+      };
+  animation?:
+    | T
+    | {
+        type?: T;
+        duration?: T;
+        delay?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CardGridBlock_select".
+ */
+export interface CardGridBlockSelect<T extends boolean = true> {
+  heading?: T;
+  description?: T;
+  gridColumns?:
+    | T
+    | {
+        desktop?: T;
+        tablet?: T;
+        mobile?: T;
+      };
+  cards?:
+    | T
+    | {
+        image?: T;
+        icon?: T;
+        eyebrow?: T;
+        title?: T;
+        description?: T;
+        link?:
+          | T
+          | {
+              label?: T;
+              url?: T;
+            };
+        cardStyle?:
+          | T
+          | {
+              background?:
+                | T
+                | {
+                    type?: T;
+                    color?: T;
+                    gradient?: T;
+                    customGradient?: T;
+                    image?: T;
+                    imageSize?: T;
+                    imagePosition?: T;
+                    overlay?:
+                      | T
+                      | {
+                          enabled?: T;
+                          color?: T;
+                          opacity?: T;
+                        };
+                  };
+              border?:
+                | T
+                | {
+                    style?: T;
+                    width?: T;
+                    color?: T;
+                    radius?:
+                      | T
+                      | {
+                          preset?: T;
+                          customCorners?: T;
+                          topLeft?: T;
+                          topRight?: T;
+                          bottomRight?: T;
+                          bottomLeft?: T;
+                        };
+                  };
+              hoverEffect?: T;
+            };
+        id?: T;
+      };
+  cardDefaults?:
+    | T
+    | {
+        background?:
+          | T
+          | {
+              type?: T;
+              color?: T;
+              gradient?: T;
+              customGradient?: T;
+              image?: T;
+              imageSize?: T;
+              imagePosition?: T;
+              overlay?:
+                | T
+                | {
+                    enabled?: T;
+                    color?: T;
+                    opacity?: T;
+                  };
+            };
+        border?:
+          | T
+          | {
+              style?: T;
+              width?: T;
+              color?: T;
+              radius?:
+                | T
+                | {
+                    preset?: T;
+                    customCorners?: T;
+                    topLeft?: T;
+                    topRight?: T;
+                    bottomRight?: T;
+                    bottomLeft?: T;
+                  };
+            };
+        shadow?:
+          | T
+          | {
+              preset?: T;
+              customShadow?: T;
+            };
+        padding?: T;
+      };
+  container?:
+    | T
+    | {
+        enabled?: T;
+        maxWidth?: T;
+      };
+  spacing?:
+    | T
+    | {
+        paddingTop?: T;
+        paddingRight?: T;
+        paddingBottom?: T;
+        paddingLeft?: T;
+        marginTop?: T;
+        marginRight?: T;
+        marginBottom?: T;
+        marginLeft?: T;
+      };
+  background?:
+    | T
+    | {
+        type?: T;
+        color?: T;
+        gradient?: T;
+        customGradient?: T;
+        image?: T;
+        imageSize?: T;
+        imagePosition?: T;
+        overlay?:
+          | T
+          | {
+              enabled?: T;
+              color?: T;
+              opacity?: T;
+            };
+      };
+  border?:
+    | T
+    | {
+        style?: T;
+        width?: T;
+        color?: T;
+        radius?:
+          | T
+          | {
+              preset?: T;
+              customCorners?: T;
+              topLeft?: T;
+              topRight?: T;
+              bottomRight?: T;
+              bottomLeft?: T;
+            };
+      };
+  shadow?:
+    | T
+    | {
+        preset?: T;
+        customShadow?: T;
+      };
+  animation?:
+    | T
+    | {
+        type?: T;
+        duration?: T;
+        delay?: T;
+      };
+  id?: T;
+  blockName?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1121,6 +3164,13 @@ export interface CallToActionBlockSelect<T extends boolean = true> {
               appearance?: T;
             };
         id?: T;
+      };
+  animation?:
+    | T
+    | {
+        type?: T;
+        duration?: T;
+        delay?: T;
       };
   id?: T;
   blockName?: T;
@@ -1148,6 +3198,13 @@ export interface ContentBlockSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  animation?:
+    | T
+    | {
+        type?: T;
+        duration?: T;
+        delay?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -1157,6 +3214,13 @@ export interface ContentBlockSelect<T extends boolean = true> {
  */
 export interface MediaBlockSelect<T extends boolean = true> {
   media?: T;
+  animation?:
+    | T
+    | {
+        type?: T;
+        duration?: T;
+        delay?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -1171,6 +3235,13 @@ export interface ArchiveBlockSelect<T extends boolean = true> {
   categories?: T;
   limit?: T;
   selectedDocs?: T;
+  animation?:
+    | T
+    | {
+        type?: T;
+        duration?: T;
+        delay?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -1182,6 +3253,447 @@ export interface FormBlockSelect<T extends boolean = true> {
   form?: T;
   enableIntro?: T;
   introContent?: T;
+  animation?:
+    | T
+    | {
+        type?: T;
+        duration?: T;
+        delay?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HeroBlock_select".
+ */
+export interface HeroBlockSelect<T extends boolean = true> {
+  type?: T;
+  richText?: T;
+  links?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+              appearance?: T;
+            };
+        id?: T;
+      };
+  media?: T;
+  animation?:
+    | T
+    | {
+        type?: T;
+        duration?: T;
+        delay?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FeaturesBlock_select".
+ */
+export interface FeaturesBlockSelect<T extends boolean = true> {
+  style?: T;
+  cards?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        iconType?: T;
+        icon?: T;
+        iconName?: T;
+        id?: T;
+      };
+  animation?:
+    | T
+    | {
+        type?: T;
+        duration?: T;
+        delay?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MarqueeBlock_select".
+ */
+export interface MarqueeBlockSelect<T extends boolean = true> {
+  items?:
+    | T
+    | {
+        logo?: T;
+        id?: T;
+      };
+  direction?: T;
+  speed?: T;
+  animation?:
+    | T
+    | {
+        type?: T;
+        duration?: T;
+        delay?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PricingBlock_select".
+ */
+export interface PricingBlockSelect<T extends boolean = true> {
+  plans?:
+    | T
+    | {
+        title?: T;
+        price?: T;
+        features?:
+          | T
+          | {
+              feature?: T;
+              id?: T;
+            };
+        isPopular?: T;
+        links?:
+          | T
+          | {
+              link?:
+                | T
+                | {
+                    type?: T;
+                    newTab?: T;
+                    reference?: T;
+                    url?: T;
+                    label?: T;
+                    appearance?: T;
+                  };
+              id?: T;
+            };
+        id?: T;
+      };
+  animation?:
+    | T
+    | {
+        type?: T;
+        duration?: T;
+        delay?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "AccordionBlock_select".
+ */
+export interface AccordionBlockSelect<T extends boolean = true> {
+  title?: T;
+  items?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        id?: T;
+      };
+  animation?:
+    | T
+    | {
+        type?: T;
+        duration?: T;
+        delay?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StatementBlock_select".
+ */
+export interface StatementBlockSelect<T extends boolean = true> {
+  statement?: T;
+  links?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+              appearance?: T;
+            };
+        id?: T;
+      };
+  settings?:
+    | T
+    | {
+        background?: T;
+      };
+  animation?:
+    | T
+    | {
+        type?: T;
+        duration?: T;
+        delay?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StepsBlock_select".
+ */
+export interface StepsBlockSelect<T extends boolean = true> {
+  layout?: T;
+  steps?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        media?: T;
+        id?: T;
+      };
+  animation?:
+    | T
+    | {
+        type?: T;
+        duration?: T;
+        delay?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BentoBlock_select".
+ */
+export interface BentoBlockSelect<T extends boolean = true> {
+  cards?:
+    | T
+    | {
+        title?: T;
+        content?: T;
+        links?:
+          | T
+          | {
+              url?: T;
+              label?: T;
+              id?: T;
+            };
+        media?: T;
+        size?: T;
+        id?: T;
+      };
+  animation?:
+    | T
+    | {
+        type?: T;
+        duration?: T;
+        delay?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StatisticsBlock_select".
+ */
+export interface StatisticsBlockSelect<T extends boolean = true> {
+  style?: T;
+  stats?:
+    | T
+    | {
+        value?: T;
+        prefix?: T;
+        suffix?: T;
+        label?: T;
+        description?: T;
+        id?: T;
+      };
+  animation?:
+    | T
+    | {
+        type?: T;
+        duration?: T;
+        delay?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TestimonialsBlock_select".
+ */
+export interface TestimonialsBlockSelect<T extends boolean = true> {
+  title?: T;
+  description?: T;
+  layout?: T;
+  testimonials?:
+    | T
+    | {
+        quote?: T;
+        author?: T;
+        role?: T;
+        company?: T;
+        image?: T;
+        rating?: T;
+        id?: T;
+      };
+  animation?:
+    | T
+    | {
+        type?: T;
+        duration?: T;
+        delay?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TeamBlock_select".
+ */
+export interface TeamBlockSelect<T extends boolean = true> {
+  title?: T;
+  description?: T;
+  layout?: T;
+  members?:
+    | T
+    | {
+        name?: T;
+        role?: T;
+        bio?: T;
+        image?: T;
+        socialLinks?:
+          | T
+          | {
+              platform?: T;
+              url?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  animation?:
+    | T
+    | {
+        type?: T;
+        duration?: T;
+        delay?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "GalleryBlock_select".
+ */
+export interface GalleryBlockSelect<T extends boolean = true> {
+  title?: T;
+  description?: T;
+  layout?: T;
+  images?:
+    | T
+    | {
+        image?: T;
+        title?: T;
+        category?: T;
+        description?: T;
+        id?: T;
+      };
+  animation?:
+    | T
+    | {
+        type?: T;
+        duration?: T;
+        delay?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ServicesBlock_select".
+ */
+export interface ServicesBlockSelect<T extends boolean = true> {
+  title?: T;
+  description?: T;
+  services?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        iconType?: T;
+        iconName?: T;
+        icon?: T;
+        image?: T;
+        link?:
+          | T
+          | {
+              url?: T;
+              label?: T;
+            };
+        id?: T;
+      };
+  style?: T;
+  animation?:
+    | T
+    | {
+        type?: T;
+        duration?: T;
+        delay?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PropertyListingsBlock_select".
+ */
+export interface PropertyListingsBlockSelect<T extends boolean = true> {
+  title?: T;
+  description?: T;
+  properties?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        price?: T;
+        location?: T;
+        bedrooms?: T;
+        bathrooms?: T;
+        sqft?: T;
+        image?: T;
+        gallery?:
+          | T
+          | {
+              image?: T;
+              id?: T;
+            };
+        link?:
+          | T
+          | {
+              url?: T;
+              label?: T;
+            };
+        id?: T;
+      };
+  style?: T;
+  animation?:
+    | T
+    | {
+        type?: T;
+        duration?: T;
+        delay?: T;
+      };
   id?: T;
   blockName?: T;
 }
@@ -1336,6 +3848,7 @@ export interface CategoriesSelect<T extends boolean = true> {
  */
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
+  roles?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -1633,7 +4146,13 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  * via the `definition` "header".
  */
 export interface Header {
-  id: string;
+  id: number;
+  style: 'default' | 'centered' | 'minimal' | 'split' | 'modern';
+  padding?: {
+    top?: number | null;
+    bottom?: number | null;
+  };
+  sticky?: boolean | null;
   navItems?:
     | {
         link: {
@@ -1642,15 +4161,35 @@ export interface Header {
           reference?:
             | ({
                 relationTo: 'pages';
-                value: string | Page;
+                value: number | Page;
               } | null)
             | ({
                 relationTo: 'posts';
-                value: string | Post;
+                value: number | Post;
               } | null);
           url?: string | null;
           label: string;
         };
+        submenu?:
+          | {
+              link: {
+                type?: ('reference' | 'custom') | null;
+                newTab?: boolean | null;
+                reference?:
+                  | ({
+                      relationTo: 'pages';
+                      value: number | Page;
+                    } | null)
+                  | ({
+                      relationTo: 'posts';
+                      value: number | Post;
+                    } | null);
+                url?: string | null;
+                label: string;
+              };
+              id?: string | null;
+            }[]
+          | null;
         id?: string | null;
       }[]
     | null;
@@ -1662,7 +4201,7 @@ export interface Header {
  * via the `definition` "footer".
  */
 export interface Footer {
-  id: string;
+  id: number;
   navItems?:
     | {
         link: {
@@ -1671,11 +4210,11 @@ export interface Footer {
           reference?:
             | ({
                 relationTo: 'pages';
-                value: string | Page;
+                value: number | Page;
               } | null)
             | ({
                 relationTo: 'posts';
-                value: string | Post;
+                value: number | Post;
               } | null);
           url?: string | null;
           label: string;
@@ -1688,9 +4227,182 @@ export interface Footer {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "theme-settings".
+ */
+export interface ThemeSetting {
+  id: number;
+  /**
+   * Choose a pre-built theme template
+   */
+  theme: 'minimal' | 'real-estate' | 'corporate' | 'professional' | 'creative';
+  /**
+   * Font for headings (h1, h2, h3, etc.) - Choose from 40+ Google Fonts
+   */
+  fontHeading?:
+    | (
+        | 'inter'
+        | 'roboto'
+        | 'open-sans'
+        | 'lato'
+        | 'montserrat'
+        | 'poppins'
+        | 'raleway'
+        | 'outfit'
+        | 'work-sans'
+        | 'nunito'
+        | 'pt-sans'
+        | 'source-sans-3'
+        | 'rubik'
+        | 'dm-sans'
+        | 'manrope'
+        | 'plus-jakarta-sans'
+        | 'figtree'
+        | 'sora'
+        | 'playfair-display'
+        | 'merriweather'
+        | 'lora'
+        | 'pt-serif'
+        | 'crimson-text'
+        | 'cormorant'
+        | 'eb-garamond'
+        | 'source-serif-4'
+        | 'bitter'
+        | 'bebas-neue'
+        | 'oswald'
+        | 'righteous'
+        | 'abril-fatface'
+        | 'anton'
+        | 'staatliches'
+        | 'fira-code'
+        | 'jetbrains-mono'
+        | 'source-code-pro'
+        | 'ibm-plex-mono'
+        | 'roboto-mono'
+        | 'space-mono'
+      )
+    | null;
+  /**
+   * Font for body text and paragraphs - Choose from 40+ Google Fonts
+   */
+  fontBody?:
+    | (
+        | 'inter'
+        | 'roboto'
+        | 'open-sans'
+        | 'lato'
+        | 'montserrat'
+        | 'poppins'
+        | 'raleway'
+        | 'outfit'
+        | 'work-sans'
+        | 'nunito'
+        | 'pt-sans'
+        | 'source-sans-3'
+        | 'rubik'
+        | 'dm-sans'
+        | 'manrope'
+        | 'plus-jakarta-sans'
+        | 'figtree'
+        | 'sora'
+        | 'playfair-display'
+        | 'merriweather'
+        | 'lora'
+        | 'pt-serif'
+        | 'crimson-text'
+        | 'cormorant'
+        | 'eb-garamond'
+        | 'source-serif-4'
+        | 'bitter'
+        | 'bebas-neue'
+        | 'oswald'
+        | 'righteous'
+        | 'abril-fatface'
+        | 'anton'
+        | 'staatliches'
+        | 'fira-code'
+        | 'jetbrains-mono'
+        | 'source-code-pro'
+        | 'ibm-plex-mono'
+        | 'roboto-mono'
+        | 'space-mono'
+      )
+    | null;
+  baseSize?: ('14' | '16' | '18') | null;
+  /**
+   * Customize your brand colors
+   */
+  colorScheme?: string | null;
+  darkMode?: {
+    enabled?: boolean | null;
+    default?: boolean | null;
+  };
+  spacing?: {
+    /**
+     * Default vertical spacing between sections
+     */
+    section?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+    container?: ('0' | '1' | '2' | '3' | '4' | '6' | '8' | '12' | '16' | '24' | '32') | null;
+  };
+  /**
+   * Default roundness for cards, buttons, and images
+   */
+  borderRadius?: ('none' | 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full') | null;
+  shadows?: ('none' | 'sm' | 'md' | 'lg') | null;
+  /**
+   * Enable page animations and transitions
+   */
+  animations?: boolean | null;
+  /**
+   * Maximum width for page content
+   */
+  containerWidth?: ('sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl') | null;
+  headerStyle?: ('transparent' | 'solid' | 'sticky') | null;
+  footerStyle?: ('minimal' | 'standard' | 'extended') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "language-settings".
+ */
+export interface LanguageSetting {
+  id: number;
+  languages?:
+    | {
+        code: 'en' | 'ar' | 'fr' | 'es';
+        default?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings".
+ */
+export interface SiteSetting {
+  id: number;
+  siteTitle: string;
+  logo: number | Media;
+  favicon?: (number | null) | Media;
+  homePage?: (number | null) | Page;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
 export interface HeaderSelect<T extends boolean = true> {
+  style?: T;
+  padding?:
+    | T
+    | {
+        top?: T;
+        bottom?: T;
+      };
+  sticky?: T;
   navItems?:
     | T
     | {
@@ -1702,6 +4414,20 @@ export interface HeaderSelect<T extends boolean = true> {
               reference?: T;
               url?: T;
               label?: T;
+            };
+        submenu?:
+          | T
+          | {
+              link?:
+                | T
+                | {
+                    type?: T;
+                    newTab?: T;
+                    reference?: T;
+                    url?: T;
+                    label?: T;
+                  };
+              id?: T;
             };
         id?: T;
       };
@@ -1734,6 +4460,67 @@ export interface FooterSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "theme-settings_select".
+ */
+export interface ThemeSettingsSelect<T extends boolean = true> {
+  theme?: T;
+  fontHeading?: T;
+  fontBody?: T;
+  baseSize?: T;
+  colorScheme?: T;
+  darkMode?:
+    | T
+    | {
+        enabled?: T;
+        default?: T;
+      };
+  spacing?:
+    | T
+    | {
+        section?: T;
+        container?: T;
+      };
+  borderRadius?: T;
+  shadows?: T;
+  animations?: T;
+  containerWidth?: T;
+  headerStyle?: T;
+  footerStyle?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "language-settings_select".
+ */
+export interface LanguageSettingsSelect<T extends boolean = true> {
+  languages?:
+    | T
+    | {
+        code?: T;
+        default?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  siteTitle?: T;
+  logo?: T;
+  favicon?: T;
+  homePage?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "TaskSchedulePublish".
  */
 export interface TaskSchedulePublish {
@@ -1743,14 +4530,14 @@ export interface TaskSchedulePublish {
     doc?:
       | ({
           relationTo: 'pages';
-          value: string | Page;
+          value: number | Page;
         } | null)
       | ({
           relationTo: 'posts';
-          value: string | Post;
+          value: number | Post;
         } | null);
     global?: string | null;
-    user?: (string | null) | User;
+    user?: (number | null) | User;
   };
   output?: unknown;
 }

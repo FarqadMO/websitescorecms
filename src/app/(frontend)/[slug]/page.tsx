@@ -12,6 +12,7 @@ import { RenderHero } from '@/heros/RenderHero'
 import { generateMeta } from '@/utilities/generateMeta'
 import PageClient from './page.client'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
+import { getLocale } from '@/utilities/getLocale'
 
 export async function generateStaticParams() {
   const payload = await getPayload({ config: configPromise })
@@ -50,9 +51,34 @@ export default async function Page({ params: paramsPromise }: Args) {
   const decodedSlug = decodeURIComponent(slug)
   const url = '/' + decodedSlug
   let page: RequiredDataFromCollectionSlug<'pages'> | null
+  
+  const locale = await getLocale()
+
+  let targetSlug = decodedSlug
+
+  // If we are at the root (slug 'home'), check Site Settings for a custom home page
+  if (decodedSlug === 'home') {
+      try {
+        const payload = await getPayload({ config: configPromise })
+        const siteSettings = await payload.findGlobal({
+            slug: 'site-settings',
+            depth: 1,
+            locale,
+        })
+
+        // @ts-ignore
+        if (siteSettings?.homePage && typeof siteSettings.homePage === 'object' && siteSettings.homePage?.slug) {
+            // @ts-ignore
+            targetSlug = siteSettings.homePage.slug
+        }
+      } catch (error) {
+          console.error('Error fetching site settings for home page:', error)
+      }
+  }
 
   page = await queryPageBySlug({
-    slug: decodedSlug,
+    slug: targetSlug,
+    locale,
   })
 
   // Remove this code once your website is seeded
@@ -84,14 +110,38 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
   const { slug = 'home' } = await paramsPromise
   // Decode to support slugs with special characters
   const decodedSlug = decodeURIComponent(slug)
+  let targetSlug = decodedSlug
+
+  const locale = await getLocale()
+
+  try {
+     const payload = await getPayload({ config: configPromise })
+     
+     if (decodedSlug === 'home') {
+        const siteSettings = await payload.findGlobal({
+            slug: 'site-settings',
+            depth: 1,
+            locale,
+        })
+        // @ts-ignore
+        if (siteSettings?.homePage && typeof siteSettings.homePage === 'object' && siteSettings.homePage?.slug) {
+             // @ts-ignore
+            targetSlug = siteSettings.homePage.slug
+        }
+     }
+  } catch (e) {
+      // ignore
+  }
+
   const page = await queryPageBySlug({
-    slug: decodedSlug,
+    slug: targetSlug,
+    locale,
   })
 
   return generateMeta({ doc: page })
 }
 
-const queryPageBySlug = cache(async ({ slug }: { slug: string }) => {
+const queryPageBySlug = cache(async ({ slug, locale }: { slug: string, locale: 'en' | 'ar' }) => {
   const { isEnabled: draft } = await draftMode()
 
   const payload = await getPayload({ config: configPromise })
@@ -102,6 +152,7 @@ const queryPageBySlug = cache(async ({ slug }: { slug: string }) => {
     limit: 1,
     pagination: false,
     overrideAccess: draft,
+    locale, 
     where: {
       slug: {
         equals: slug,

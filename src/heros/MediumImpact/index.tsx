@@ -5,10 +5,18 @@ import type { Page } from '@/payload-types'
 import { CMSLink } from '@/components/Link'
 import { Media } from '@/components/Media'
 import RichText from '@/components/RichText'
+import { cn } from '@/utilities/ui'
+import { getSpacingClasses, getBackgroundClasses, getBackgroundStyles, getBorderClasses, getShadowClasses } from '@/utilities/designUtils'
 
-export const MediumImpactHero: React.FC<Page['hero']> = ({ links, media, richText }) => {
+export const MediumImpactHero: React.FC<Page['hero']> = ({ links, media, richText, spacing, background, border, shadow }) => {
+  const spacingClasses = getSpacingClasses(spacing)
+  const backgroundClasses = getBackgroundClasses(background)
+  const backgroundStyles = getBackgroundStyles(background)
+  const borderClasses = getBorderClasses(border)
+  const shadowClass = getShadowClasses(shadow)
+
   return (
-    <div className="">
+    <div className={cn(spacingClasses, backgroundClasses, borderClasses, shadowClass)} style={backgroundStyles}>
       <div className="container mb-8">
         {richText && <RichText className="mb-6" data={richText} enableGutter={false} />}
 
